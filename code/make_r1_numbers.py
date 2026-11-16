@@ -210,7 +210,8 @@ T = ["\\begin{table}[H]",
      "\\caption{Accuracy--storage frontier of executable representations. Every row pairs the error"
      " computed with that representation's own arithmetic and stored values with the bytes those values"
      " occupy (model data only; the median over the four folds, with the fold range where the model size"
-     " is data-dependent). Regressor operations are per inference; feature-extraction operations are"
+     " is data-dependent). Regressor operations are per inference (tree ensembles: comparisons along the"
+     " longest root-to-leaf path observed over the test cycles); feature-extraction operations are"
      " reported separately (Section~\\ref{sec:compute}). Only rows not beaten on both error and storage"
      " by a smaller representation are listed.\\label{tab:cheap}}",
      "\\begin{adjustwidth}{-\\extralength}{0cm}", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{4pt}",

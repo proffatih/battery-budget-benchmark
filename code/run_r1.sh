@@ -25,6 +25,8 @@ python3 r1_bootstrap.py        # cell-grouped hierarchical bootstrap
 python3 r1_transfer.py         # transfer scenarios and feature sets
 python3 r1_ablation.py         # eight-feature set
 python3 r1_online.py           # causal acquisition + equal-span windows
+python3 r2_quant.py            # R2: benchmark with 16-bit quantised stored samples
 python3 make_r1_numbers.py     # every quoted number + tables
-python3 make_r1_supplement.py  # Supplementary Tables S1-S10
+python3 make_r2_numbers.py     # R2: common-target-cell table, quantisation and buffer macros
+python3 make_r1_supplement.py  # Supplementary Tables S1-S11
 python3 make_r1_figures.py; python3 make_fig1.py

@@ -98,11 +98,21 @@ table("Feature-extraction operations for the ten features on $N$ retained sample
       r"$N$ & add & sub & mul & div & cmp & abs & sqrt & \textbf{Total} & \textbf{Constants}", rows, "tab:S4")
 rows = []
 for (m, r), g in w8.groupby(["model", "rep"]):
-    o = json.loads(g.ops.iloc[0])
-    rows.append(f"\\texttt{{{tt(NAME.get(m, m))}}} & {tt(r)} & " + " & ".join(
-        str(int(round(o.get(k, 0)))) for k in ["mul", "add", "sub", "cmp", "exp", "div"]) + f" & {int(g.ops_total.median())}")
-table("Regressor operations per estimate, wide window, $N=8$ (fold 1; tree comparisons are the mean path length"
-      " over the test cycles). Operation counts are not latencies or energies.", "llrrrrrrr",
+    # R2: every column of a row comes from the same fold (fold 1) and the total is the sum of the listed
+    # components. Trees: the total uses the longest root-to-leaf path observed over the test cycles (the
+    # per-estimate worst case, as in Table 4); the mean path length is given in parentheses.
+    o = json.loads(g.sort_values("fold").ops.iloc[0])
+    cmp_w = int(o.get("cmp_max", round(o.get("cmp", 0))))
+    comp = {k: int(round(o.get(k, 0))) for k in ["mul", "add", "sub", "exp", "div"]}
+    tot = sum(comp.values()) + cmp_w
+    cmp_s = f"{cmp_w}" + (f" ({o['cmp']:.0f})" if "cmp_max" in o else "")
+    rows.append(f"\\texttt{{{tt(NAME.get(m, m))}}} & {tt(r)} & {comp['mul']} & {comp['add']} & {comp['sub']} & "
+                f"{cmp_s} & {comp['exp']} & {comp['div']} & {tot}")
+table("Regressor operations per estimate, wide window, $N=8$, fold 1. Total = mul + add + sub + cmp + exp + div."
+      " For the tree ensembles, cmp is the longest root-to-leaf path over the test cycles (worst case per"
+      " estimate, the quantity used in Table 4), with the mean path length in parentheses. The support-vector"
+      " counts scale with the number of support vectors, which differs between folds (Table 4 reports the"
+      " median over folds). Operation counts are not latencies or energies.", "llrrrrrrr",
       r"\textbf{Model} & \textbf{Repr.} & mul & add & sub & cmp & exp & div & \textbf{Total}", rows, "tab:S4b")
 
 # ---------------- S5 screening
@@ -182,17 +192,24 @@ sel = P.loc[P.groupby("model").r.idxmin()].set_index("model")
 ab = pd.read_csv(os.path.join(RES, "r1_ablation_noI_loco.csv"))
 abp = ab.groupby(["window", "n", "model"]).apply(pool).rename("r").reset_index()
 sel8 = abp.loc[abp.groupby("model").r.idxmin()].set_index("model")
+ab_scen = pd.read_csv(os.path.join(RES, "r1_ablation_noI_scen.csv"))
 rows = []
 for fs, S in [("raw", sel), ("noI", sel8)]:
     for m, s_ in S.iterrows():
-        for scen in ["from_cs2", "from_cx2"] + (["cx2_loco", "mixed_loco"] if fs == "raw" else []):
-            x = tr[(tr.scenario == scen) & (tr.seed == 0) & (tr.featset == fs) & (tr.model == m) & (tr.window == s_.window) & (tr.n == s_.n)]
+        for scen in ["from_cs2", "from_cx2", "cx2_loco", "mixed_loco"]:
+            if fs == "noI" and scen in ("cx2_loco", "mixed_loco"):
+                # R2: eight-feature within-CX2 and mixed-design rows (Table 5), from the ablation run
+                x = ab_scen[(ab_scen.scenario == scen) & (ab_scen.model == m) & (ab_scen.window == s_.window) & (ab_scen.n == s_.n)]
+            else:
+                x = tr[(tr.scenario == scen) & (tr.seed == 0) & (tr.featset == fs) & (tr.model == m) & (tr.window == s_.window) & (tr.n == s_.n)]
             for _, r_ in x.iterrows():
                 rows.append(f"{'ten' if fs=='raw' else 'eight'} & \\texttt{{{tt(NAME.get(m, m))}}} & {s_.window}/{s_.n} & {tt(scen)} & {tt(r_.cell)} & "
                             f"{r_.rmse_raw:.4f} & {r_.rmse_clip:.4f} & {r_.bias_clip:+.4f} & {r_.n_out}")
 table("Transfer errors per test cell, raw and clipped to $[0.10, 1.05]$, with the configuration of each estimator"
       " selected on its CS2 leave-one-cell-out error (seed 0). Scenarios: from\\_cs2 (fitted on CS2\\_35--38),"
-      " from\\_cx2 (fitted on CX2\\_16/34/36/37), cx2\\_loco, mixed\\_loco. Out: raw predictions outside the range.",
+      " from\\_cx2 (fitted on CX2\\_16/34/36/37), cx2\\_loco (leave-one-cell-out within CX2\\_16/34/36/37),"
+      " mixed\\_loco (the same with CS2\\_35--38 added to every training set; rows for the CS2 cells held out from"
+      " the mixed set are included). Out: raw predictions outside the range.",
       "lllllrrrr", r"\textbf{Features} & \textbf{Model} & \textbf{Budget} & \textbf{Scenario} & \textbf{Cell} &"
       r" \textbf{Raw} & \textbf{Clipped} & \textbf{Bias} & \textbf{Out}", rows, "tab:S9")
 
@@ -217,6 +234,23 @@ table("Transfer from CS2 to CX2\\_16/34/36/37 over all 84 configurations per fea
       r"\textbf{Features} & \textbf{Median ratio} & \textbf{Best RMSE} & \textbf{Configs out} & \textbf{Max out (\%)}",
       rows, "tab:S10b")
 
+# ---------------- S11 16-bit input quantisation (R2)
+def zf(v): return "0.0000" if abs(v) < 5e-5 else f"{v:+.4f}"
+q = pd.read_csv(os.path.join(RES, "r2_quant_pooled.csv"))
+rows = []
+for m, g in q.groupby("model"):
+    s_ = sel.loc[m]; x = g[(g.window == s_.window) & (g.n == s_.n)].iloc[0]
+    rows.append(f"\\texttt{{{tt(NAME.get(m, m))}}} & {s_.window}/{s_.n} & {x.rmse_float:.4f} & {x.rmse_q16:.4f} & "
+                f"{zf(x['diff'])} & {zf(g['diff'].median())} & {g['diff'].abs().max():.4f}")
+table("Leave-one-cell-out RMSE with the features computed from the logged floating-point values (as in the"
+      " article) and from the stored payload of Section 2.3: voltage, current and charge relative to window entry"
+      " quantised to 16-bit unsigned integers with LSB 0.1 mV, 0.1 mA and 0.02 mAh, window duration rounded to"
+      " whole seconds (seed 0, reference float64 estimator). Budget: configuration selected on the unquantised"
+      " CS2 error. Last two columns: median and largest absolute change over all 12 budgets. The perceptron"
+      " changes are of the order of their seed-to-seed variation (Table S2).", "llrrrrr",
+      r"\textbf{Model} & \textbf{Budget} & \textbf{Float} & \textbf{16-bit} & \textbf{Change} &"
+      r" \textbf{Median change} & \textbf{Max $|$change$|$}", rows, "tab:S11")
+
 doc = r"""\documentclass[10pt]{article}
 \usepackage[a4paper,margin=1.8cm,landscape]{geometry}
 \usepackage{longtable,booktabs,amsmath}
@@ -230,7 +264,7 @@ Batteries: A Cell-Wise Benchmark}\\[2pt]
 F. G\"ul, E. C. \"Ozkat, K. El Haloui\end{center}
 \noindent All values are generated by the released code from the result files of this version. Errors are
 in SoH units (0.01 = 1 percentage point). Tables are numbered in the order referenced in the article
-(S1--S10); tables with a letter suffix extend the table of the same number.
+(S1--S11); tables with a letter suffix extend the table of the same number.
 \small
 """ + "\n".join(B) + "\n\\end{document}\n"
 # letter-suffixed tables: renumber so that S1b etc. are printed as S1b

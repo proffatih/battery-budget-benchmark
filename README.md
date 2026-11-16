@@ -15,6 +15,7 @@ caused by a change of cell population.
 |---|---|
 | `2231baf` | version reviewed in round 1 (v1 scripts `benchmark.py`, `single_feature.py`, `transfer_clipped.py`, `make_tables.py`, `make_numbers.py`) |
 | tag `r1` | revised analysis (scripts `r1_*.py`, `make_r1_*.py`, pipeline `code/run_r1.sh`) |
+| tag `r2` | second revision: common-target-cell transfer comparison, 16-bit input quantisation check, corrected bootstrap point estimates and operation totals (`r2_quant.py`, `make_r2_numbers.py`) |
 
 The v1 scripts are kept unchanged for traceability. The R1 analysis reproduces the v1 cycle
 set exactly (10 530 cycles, identical labels and window durations) and replaces the v1
@@ -42,7 +43,8 @@ bash code/run_r1.sh            # downloads the cells if needed; about 20 min on 
 `run_r1.sh` runs, in order: `extract_r1.py` → `pack_windows.py` → `add_cv_meta.py` →
 `r1_loco.py` (primary benchmark, 5 seeds, all executable representations; then the
 screening variants) → `r1_bootstrap.py` → `r1_transfer.py` → `r1_ablation.py` →
-`r1_online.py` → `make_r1_numbers.py` → `make_r1_supplement.py` → figures.
+`r1_online.py` → `r2_quant.py` → `make_r1_numbers.py` → `make_r2_numbers.py` →
+`make_r1_supplement.py` → figures.
 Large intermediate arrays go to `$RUN_OUT` (default `~/runs/HV0013_R1`).
 
 Tested with Python 3.13.5 and the versions pinned in `requirements.txt`
@@ -70,6 +72,21 @@ models (ridge, duration-only) reproduce the v1 errors exactly and the others to 
   with a causal screen and without the rolling screen.
 * v1 `make_tables.py` filled the Q0 column with the maximum capacity; R1 reports the
   reference capacity used for SoH (median of the first five retained cycles).
+
+## Changes in R2
+
+* **Transfer on common target cells.** The design-shift (CX2_34/36/37/38) and within-CX2
+  (CX2_16/34/36/37) errors were computed on different target cells. `make_r2_numbers.py`
+  compares design shift, within-CX2 and mixed-design training on the common cells
+  CX2_34/36/37 (`results/r2_common_cells_*.csv`).
+* **16-bit input quantisation.** `r2_quant.py` repeats the primary benchmark with the stored
+  voltage, current and charge quantised to the 16-bit payload format (LSB 0.1 mV, 0.1 mA,
+  0.02 mAh; duration in whole seconds) (`results/r2_quant_*.csv`).
+* **Bootstrap point estimates.** For the model-versus-ridge and representation contrasts,
+  `r1_bootstrap.py` now reports the difference of the pooled sample RMSEs as the point
+  estimate (R1 reported the bootstrap mean); the intervals are unchanged.
+* **Operation totals** in Supplementary Table S4b are now the sum of the listed components
+  of one fold; tree comparisons use the longest observed root-to-leaf path, as in Table 4.
 
 ## Notes on the protocol
 

@@ -80,16 +80,20 @@ def main():
             base = stat(w, n, "ridge")
             for m in ["hgb", "svr", "rf", "mlp8", "mlp32x16", "ridge_dur1"]:
                 d = stat(w, n, m) - base
+                # point estimate = difference of the pooled sample RMSEs (R2 fix: v1/R1 used the
+                # bootstrap mean, which is biased for a non-linear statistic such as the RMSE)
+                pt = (np.sqrt(sqerr(w, n, m)[0].mean()) - np.sqrt(sqerr(w, n, "ridge")[0].mean()))
                 con.append(dict(contrast=f"{m}_minus_ridge", model=m, window=f"{w}/N{n}", est=float(np.median(d)),
-                                point=float(d.mean()), lo=ci(d)[0], hi=ci(d)[1]))
+                                point=float(pt), lo=ci(d)[0], hi=ci(d)[1]))
     for m, reps in [("ridge", ["fp32", "int8"]), ("mlp8", ["fp32", "int8"]), ("mlp32x16", ["fp32", "int8"]),
                     ("svr", ["fp32", "int16"]), ("rf", ["fp32", "int8"]), ("hgb", ["fp32", "int8"]),
                     ("ridge_dur1", ["fp32", "fixed16"])]:
         for w in L.WINDOWS:
             for n in L.NS:
                 d = stat(w, n, m, reps[1]) - stat(w, n, m, reps[0])
+                pt = (np.sqrt(sqerr(w, n, m, reps[1])[0].mean()) - np.sqrt(sqerr(w, n, m, reps[0])[0].mean()))
                 con.append(dict(contrast=f"{reps[1]}_minus_{reps[0]}", model=m, window=f"{w}/N{n}",
-                                est=float(np.median(d)), point=float(d.mean()), lo=ci(d)[0], hi=ci(d)[1]))
+                                est=float(np.median(d)), point=float(pt), lo=ci(d)[0], hi=ci(d)[1]))
     pd.DataFrame(con).to_csv(os.path.join(L.RES, "r1_boot_contrasts.csv"), index=False)
     json.dump(dict(B=B, block=B_LEN, seed=20261110, levels="cells with replacement, then moving-block cycles"),
               open(os.path.join(L.RES, "r1_boot_settings.json"), "w"), indent=1)
