@@ -107,3 +107,28 @@ State-of-Health Estimation for Lithium-Ion Batteries: A Cell-Wise Benchmark.* Ba
 
 Code: MIT. Derived data (`results/*.csv`): CC BY 4.0. The underlying raw cycling data remain
 subject to the CALCE terms of use.
+
+## How to cite
+
+If you use this repository, please cite the article:
+
+> Gül, F., Ozkat, E., El Haloui, K. (2026). Sensing- and Compute-Budget Limits of On-Board State-of-Health Estimation for Lithium-Ion Batteries: A Cell-Wise Benchmark. Batteries, 12(12), 513. https://doi.org/10.3390/batteries12120513
+
+BibTeX:
+
+```bibtex
+@article{Gul2026Sensing,
+  author  = {G\"{u}l, Fatih and Ozkat, Erkan Caner and El Haloui, Karim},
+  title   = {Sensing- and Compute-Budget Limits of On-Board State-of-Health Estimation for Lithium-Ion Batteries: A Cell-Wise Benchmark},
+  journal = {Batteries},
+  volume  = {12},
+  number  = {12},
+  pages   = {513},
+  year    = {2026},
+  doi     = {10.3390/batteries12120513},
+  url     = {https://doi.org/10.3390/batteries12120513}
+}
+```
+
+A `CITATION.cff` file is included, so GitHub's "Cite this repository" button produces the
+same reference.

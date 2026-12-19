@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software or these materials, please cite the article below."
+title: "Sensing- and Compute-Budget Limits of On-Board State-of-Health Estimation for Lithium-Ion Batteries: A Cell-Wise Benchmark"
+type: software
+authors:
+  - family-names: "Gül"
+    given-names: "Fatih"
+  - family-names: "Ozkat"
+    given-names: "Erkan Caner"
+  - family-names: "El Haloui"
+    given-names: "Karim"
+license: MIT
+repository-code: "https://github.com/proffatih/battery-budget-benchmark"
+preferred-citation:
+  type: article
+  title: "Sensing- and Compute-Budget Limits of On-Board State-of-Health Estimation for Lithium-Ion Batteries: A Cell-Wise Benchmark"
+  authors:
+    - family-names: "Gül"
+      given-names: "Fatih"
+    - family-names: "Ozkat"
+      given-names: "Erkan Caner"
+    - family-names: "El Haloui"
+      given-names: "Karim"
+  journal: "Batteries"
+  volume: 12
+  issue: 12
+  start: "513"
+  year: 2026
+  month: 12
+  doi: "10.3390/batteries12120513"
+  url: "https://doi.org/10.3390/batteries12120513"
+  issn: "2313-0105"
+  publisher:
+    name: "MDPI AG"
