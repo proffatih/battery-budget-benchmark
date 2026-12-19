@@ -2,7 +2,7 @@
 
 Code and derived data for the paper *"Sensing- and Compute-Budget Limits of On-Board
 State-of-Health Estimation for Lithium-Ion Batteries: A Cell-Wise Benchmark"*
-(F. Gül, E. C. Özkat, K. El Haloui; *Batteries*, MDPI, under review).
+(F. Gül, E. C. Ozkat, K. El Haloui; *Batteries* 12(12), 513, 2026, https://doi.org/10.3390/batteries12120513).
 
 The study asks how much of the constant-current charge an on-board estimator must observe
 (**sensing budget**: a voltage window and the number `N` of samples retained in it) and how
@@ -96,12 +96,6 @@ models (ridge, duration-only) reproduce the v1 errors exactly and the others to 
   discharge step (the Arbin files accumulate capacity within a file).
 * Costs are model data and operation counts. No microcontroller latency, energy, working
   memory or run-time overhead is measured or claimed.
-
-## Citation
-
-Gül, F.; Özkat, E.C.; El Haloui, K. *Sensing- and Compute-Budget Limits of On-Board
-State-of-Health Estimation for Lithium-Ion Batteries: A Cell-Wise Benchmark.* Batteries
-(under review), 2026.
 
 ## Licence
 
